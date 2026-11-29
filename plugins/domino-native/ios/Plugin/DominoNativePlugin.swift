@@ -63,8 +63,8 @@ public class DominoNativePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesize
         guard let c = AVAudioPCMBuffer(pcmFormat: b.format, frameCapacity: b.frameLength) else { return nil }
         c.frameLength = b.frameLength
         let n = Int(b.frameLength), chs = Int(b.format.channelCount)
-        if let src = b.floatChannelData, let dst = c.floatChannelData { for ch in 0..<chs { dst[ch].update(from: src[ch], count: n) } }
-        else if let src = b.int16ChannelData, let dst = c.int16ChannelData { for ch in 0..<chs { dst[ch].update(from: src[ch], count: n) } }
+        if let src = b.floatChannelData, let dst = c.floatChannelData { for ch in 0..<chs { dst[ch].assign(from: src[ch], count: n) } }
+        else if let src = b.int16ChannelData, let dst = c.int16ChannelData { for ch in 0..<chs { dst[ch].assign(from: src[ch], count: n) } }
         else { return nil }
         return c
     }
@@ -895,7 +895,7 @@ public class DominoNativePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesize
     private var pauseToken = 0
     private func say(key: String?, text: String?, force: Bool = false) {
         // „pause” = cisza między dwoma zdaniami (np. zbereźny tekst … i dopiero „Zostało X”)
-        if key == "pause" { if inCall { return }; sayQueue.append(("pause", text ?? "1")); if !isSpeaking { nextSay() }; return }
+        if key == "pause" { if inCall { return }; sayQueue.append((key: "pause", text: text ?? "1")); if !isSpeaking { nextSay() }; return }
         if inCall { if key == "ask" || key == "remind" { logBg("lektorka milczy — trwa rozmowa") }; return } // podczas rozmowy lektor milczy
         if !voiceOn && !force { if key == "ask" || key == "remind" { logBg("lektorka wyciszona — pytanie tylko na ekranie") }; return }
         var key = key
