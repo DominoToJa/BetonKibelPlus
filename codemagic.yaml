@@ -26,6 +26,10 @@ workflows:
             npx cap add ios
           fi
           npx cap sync ios
+          # nowy Xcode (27+) nie buduje już dla iOS 14 — minimum 15.0 w Podfile i w projekcie
+          sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '15.0'/" ios/App/Podfile || true
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/App/App.xcodeproj/project.pbxproj || true
+          (cd ios/App && pod install) || true
 
       - name: Ikona aplikacji (resources/icon-1024.png)
         script: |
@@ -68,6 +72,7 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             build > /tmp/xcodebuild_logs/xcodebuild_full.log 2>&1; then
             echo ""
             echo "================ BŁĘDY KOMPILACJI (skopiuj to Claude'owi) ================"
